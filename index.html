@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy Birthday, Rinu</title>
+<style>
+:root{--bg:#fff4ec;--ink:#4a1f2e;--accent:#c2185b;--card:#ffffff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a1220;--ink:#ffe6ef;--accent:#ff7aa8;--card:#3b1a2d}}
+:root[data-theme="dark"]{--bg:#2a1220;--ink:#ffe6ef;--accent:#ff7aa8;--card:#3b1a2d}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+h1{font-size:2rem;margin:.4em 0;color:var(--accent)}
+p{max-width:30ch;line-height:1.5;margin:.4em auto}
+#gift{font-size:6rem;background:none;border:0;cursor:pointer;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-12px) rotate(4deg)}}
+#show{display:none;width:100%;max-width:420px}
+video{width:100%;max-height:70vh;border-radius:16px;background:#000;margin-top:12px}
+canvas{position:fixed;inset:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="gate">
+  <button id="gift" aria-label="Open your gift">🎁</button>
+  <p>A little something for you…<br>tap to open</p>
+</div>
+
+<div id="show">
+  <h1>Happy Birthday, <span id="name"></span> 🎂</h1>
+  <p>Our first year, in one little video.</p>
+  <video id="vid" src="video.mp4" controls playsinline preload="auto"></video>
+  <p style="margin-top:20px">Here’s to every birthday still to come, together. ❤️</p>
+</div>
+<canvas id="fx"></canvas>
+
+<script>
+// ✏️ Change her name here
+var NAME = "Rinu";
+document.getElementById("name").textContent = NAME;
+
+var vid = document.getElementById("vid");
+var gate = document.getElementById("gate");
+var show = document.getElementById("show");
+
+document.getElementById("gift").addEventListener("click", function () {
+  gate.style.display = "none";
+  show.style.display = "block";
+  confetti();
+  vid.play().catch(function () {});
+});
+
+// Tiny confetti
+function confetti() {
+  var c = document.getElementById("fx"), x = c.getContext("2d");
+  c.width = innerWidth; c.height = innerHeight;
+  var cols = ["#ff7aa8", "#ffd166", "#6ee7b7", "#93c5fd", "#c084fc"];
+  var bits = Array.from({ length: 140 }, function () {
+    return { x: Math.random() * c.width, y: -Math.random() * c.height, s: 4 + Math.random() * 6,
+             v: 2 + Math.random() * 3, d: Math.random() * 2 - 1, c: cols[Math.floor(Math.random() * cols.length)] };
+  });
+  var t = 0;
+  (function draw() {
+    x.clearRect(0, 0, c.width, c.height);
+    bits.forEach(function (b) { b.y += b.v; b.x += b.d; x.fillStyle = b.c; x.fillRect(b.x, b.y, b.s, b.s); });
+    if (++t < 300) requestAnimationFrame(draw); else x.clearRect(0, 0, c.width, c.height);
+  })();
+}
+</script>
+</body>
+</html>
