@@ -49,7 +49,7 @@ document.getElementById("gift").addEventListener("click", function () {
   vid.play().catch(function () {});
 });
 
-// Tiny confetti
+// Confetti celebration
 function confetti() {
   var c = document.getElementById("fx"), x = c.getContext("2d");
   c.width = innerWidth; c.height = innerHeight;
@@ -58,12 +58,20 @@ function confetti() {
     return { x: Math.random() * c.width, y: -Math.random() * c.height, s: 4 + Math.random() * 6,
              v: 2 + Math.random() * 3, d: Math.random() * 2 - 1, c: cols[Math.floor(Math.random() * cols.length)] };
   });
-  var t = 0;
-  (function draw() {
+  var start = performance.now(), last = start, spawnMs = 10000, maxMs = 18000;
+  (function draw(now) {
+    var dt = Math.min(32, now - last) / 16.67;
+    last = now;
+    var elapsed = now - start, spawning = elapsed < spawnMs, active = false;
     x.clearRect(0, 0, c.width, c.height);
-    bits.forEach(function (b) { b.y += b.v; b.x += b.d; x.fillStyle = b.c; x.fillRect(b.x, b.y, b.s, b.s); });
-    if (++t < 300) requestAnimationFrame(draw); else x.clearRect(0, 0, c.width, c.height);
-  })();
+    bits.forEach(function (b) {
+      b.y += b.v * dt; b.x += b.d * dt;
+      if (b.y > c.height && spawning) { b.y = -b.s; b.x = Math.random() * c.width; }
+      if (b.y <= c.height) { active = true; x.fillStyle = b.c; x.fillRect(b.x, b.y, b.s, b.s); }
+    });
+    if ((spawning || active) && elapsed < maxMs) requestAnimationFrame(draw);
+    else x.clearRect(0, 0, c.width, c.height);
+  })(start);
 }
 </script>
 </body>
